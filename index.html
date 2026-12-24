@@ -7,113 +7,178 @@
 <style>
 :root{color-scheme:dark;--bg:#21132f;--up:#321f46;--ink:#f6effb;--dim:#c9b6d8;--sleep:#c3a5ff;--work:#ff7d6b;--line:#5a4270}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip}
-main{max-width:720px;margin:auto;padding:24px 16px 56px}
-h1,h2{font-family:inherit;font-weight:400;line-height:1.15;margin:0}
-h1{font-size:32px}h2{font-size:23px;margin:36px 0 10px}p{margin:8px 0;color:var(--dim)}
-input{width:100%;height:44px;font:inherit;color:var(--ink);background:var(--up);border:1px solid var(--line);border-radius:8px;padding:0 8px}
-button{min-height:44px;font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;padding:0 14px;cursor:pointer}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:auto;padding:20px 16px 56px}
+h1,h2,p{margin:0}h1{font-size:17px;font-weight:500;color:var(--dim)}h2{font-size:22px;font-weight:600;margin-top:36px}
+p{color:var(--dim)}h2+p{margin:4px 0 10px;font-size:15px}
+input{width:100%;height:46px;font:inherit;color:var(--ink);background:var(--up);border:1px solid var(--line);border-radius:8px;padding:0 6px}
+button{min-height:46px;font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;padding:0 14px;cursor:pointer}
 :focus-visible{outline:3px solid var(--work);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+label{font-size:13px;color:var(--dim)}
+#now{background:var(--sleep);color:#21132f;border-radius:14px;padding:18px;margin-top:12px}
+#now p{color:#3d2560}#big{font-size:30px;font-weight:700;line-height:1.2;margin:4px 0;color:#21132f}
+#tap{width:100%;margin-top:14px;min-height:54px;font-size:18px;font-weight:600;background:#21132f;color:#fff;border:0}
+#sum{margin-top:12px}#msg{color:#ffb3a7;margin-top:10px}
+.r{display:grid;grid-template-columns:1.35fr 1fr 1fr 40px;gap:6px;align-items:end;margin-top:10px}.r button{padding:0}
+@media(max-width:480px){.r{grid-template-columns:1fr 1fr 46px;padding-bottom:12px;border-bottom:1px solid var(--line)}.r label:first-child{grid-column:1/3}.r button{grid-column:3;grid-row:1}.r label:nth-of-type(3){grid-column:2/4}}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.day{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bar{position:relative;height:30px;background:var(--up);border-radius:4px;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0}.plan{border:2px dashed var(--sleep);background:#c3a5ff33}.real{background:var(--sleep)}.work{background:var(--work)}.t{width:2px;background:#fff}
+.ax{display:flex;justify-content:space-between;margin-left:72px;font-size:13px;color:var(--dim)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:8px}.key i{display:inline-block;width:18px;height:12px;margin-right:6px;border-radius:2px}
+ol{list-style:none;margin:8px 0 0;padding:0}li{padding:10px 0;border-bottom:1px solid var(--line)}li b{color:var(--sleep)}li.w b{color:var(--work)}li small{display:block;font-size:14px;color:var(--dim)}
+details{margin-top:24px}summary{min-height:44px;cursor:pointer;padding-top:10px}
+#set{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;align-items:end;margin-top:10px}
+.foot{margin-top:32px;font-size:14px}
 </style></head><body><main>
 <h1>교대근무 수면 계산기</h1>
-<style>
-.day{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;margin:6px 0;font-size:14px}
-.bar{position:relative;height:30px;background:var(--up);border-radius:4px;overflow:hidden}
-.bar i{position:absolute;top:0;bottom:0;background:var(--sleep)}.bar i.w{background:var(--work)}
-.ax{display:flex;justify-content:space-between;margin-left:60px;font-size:13px;color:var(--dim)}
-#msg{color:#ffb3a7;min-height:0}#msg:empty{display:none}
-</style>
-<p>근무를 넣으면 잘 시간이 나옵니다. <span style="color:var(--sleep)">보라색은 잠</span>, <span style="color:var(--work)">붉은색은 근무</span>.</p>
-<p id="msg" role="status"></p>
+<section id="now"><p id="cap"></p><p id="big"></p><p id="why"></p><button id="tap"></button></section>
+<p id="sum"></p>
+
+<h2>1. 내 근무 넣기</h2><p>근무만 넣으면 언제 잘지는 계산해 드려요.</p>
+<div id="shifts"></div><p id="msg" role="status"></p>
+<div class="btns"><button id="addS">근무 추가</button><button id="demo">예시 보기</button></div>
+<details id="oldBox"><summary>지난 근무</summary><div id="old"></div></details>
+
+<div id="result"><h2>2. 이때 자기</h2><p>계산된 결과예요. 직접 넣는 칸이 아니에요.</p>
 <div id="chart"></div><div class="ax"><span>0시</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
-<style>
-.r{border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:.7fr 1.2fr 1.2fr .9fr 44px;gap:6px;align-items:end}
-.r label,#set label{font-size:13px;color:var(--dim)}.r button{padding:0}
-@media(max-width:560px){.r{grid-template-columns:1fr 1fr 44px}.r label:nth-child(1){order:1}.r label:nth-child(4){order:2}.r button{order:3}.r label:nth-child(2){order:4}.r label:nth-child(3){order:5;grid-column:span 2}}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-</style>
-<h2>근무</h2>
-<p id="ex">지금 값은 지어낸 예시예요. 본인 값으로 바꾸세요. 끝 시각이 시작보다 이르면 다음 날로 계산합니다.</p>
-<div id="rows"></div>
-<div class="btns"><button id="add">근무 추가</button><button id="reset">예시로 되돌리기</button></div>
-<style>ol{list-style:none;margin:0;padding:0}ol li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}ol b{font-weight:600;color:var(--sleep)}ol .w b{color:var(--work)}</style>
-<h2>순서대로 보기</h2><ol id="list"></ol>
-<style>summary{min-height:44px;cursor:pointer;font-size:18px;padding-top:8px}#set{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;align-items:end}details{margin-top:28px}</style>
-<details><summary>내 몸에 맞게 숫자 고치기</summary>
-<p>단위는 시간. 한 번에 하나만 바꾸고 두세 번 겪어 본 뒤 판단하세요.</p><div id="set"></div></details>
-<h2>먼저 지킬 것</h2>
-<p>24시간 합계 7시간 이상이 다른 모든 규칙보다 먼저입니다. 너무 졸리면 표보다 더 자세요. 이 계산은 일반적인 수면 원칙에 따른 출발점이고 진료를 대신하지 않습니다.</p>
-<p>입력한 값은 이 기기의 브라우저에만 저장됩니다.</p>
+<p class="key"><span><i class="work"></i>근무</span><span><i class="plan"></i>잘 시간</span><span><i class="real"></i>실제로 잔 시간</span></p>
+<ol id="list"></ol></div>
+
+<h2>3. 실제로 잔 시간</h2><p>위의 버튼을 누르면 저절로 적혀요. 깜빡했으면 여기서 넣거나 고치세요.</p>
+<div id="logs"></div><div class="btns"><button id="addL">잔 시간 추가</button></div>
+
+<details><summary>내 몸에 맞게 숫자 고치기</summary><p>단위는 시간. 한 번에 하나만 바꾸고 두세 번 겪어 본 뒤 판단하세요.</p><div id="set"></div></details>
+<p class="foot">너무 졸리면 계산보다 더 자세요. 일반적인 수면 원칙에 따른 계산이고 진료를 대신하지 않습니다. 입력한 값은 이 기기에만 저장됩니다.</p>
 </main>
 <script>
 {
+// 시각은 전부 "1970-01-01부터 몇 시간"인 숫자로 다룬다 (현지 시각 기준)
 // ── 계산 ──
 const 종류=(a,b)=>{const h=a%24,e=h+b-a;return h<5.5&&e>2?"새벽":h>=17&&e>26?"밤샘":"보통"};
-function 계획(근무,s){
-  let 이전={끝:근무[0].시작-24,종류:"보통",잔:0};
-  return 근무.map(다음=>{
-    const 잠=[],가능=이전.끝+s.정리,마감=다음.시작-s.준비;
-    const 깬때=()=>잠.length?잠[잠.length-1].끝:-Infinity;
-    const 추가=(이름,a,b)=>{a=Math.max(a,가능);b=Math.min(b,마감);if(b-a>=1/3)잠.push({이름,시작:a,끝:b})};
+const 겹친=(a,b,기록)=>기록.reduce((n,z)=>n+Math.max(0,Math.min(b,z.끝)-Math.max(a,z.시작)),0);
+function 계획(근무,s,지금,기록){
+  const 끝근무=근무[근무.length-1];
+  const 목록=[...근무,{시작:끝근무.끝+36,끝:끝근무.끝+37,종류:"보통",가짜:1}];   // 마지막 근무 뒤의 잠까지 계산
+  let 이전={시작:0,끝:Math.min(근무[0].시작-24,Math.floor(지금/24)*24-2),종류:"보통"};
+  const 잠=[];
+  for(const 다음 of 목록){
+    const 여기=[],가능=이전.끝+s.정리,마감=다음.시작-s.준비;
+    const 깬때=()=>여기.length?여기[여기.length-1].끝:-Infinity;
+    const 추가=(이름,이유,a,b)=>{a=Math.max(a,가능);b=Math.min(b,마감);if(b-a>=1/3)여기.push({이름,이유,시작:a,끝:b,마감})};
     if(이전.종류!=="보통"){
       const 또=다음.종류==="밤샘"&&다음.시작-이전.끝<24;
       const 길이=또?s.목표수면:이전.종류==="밤샘"?s.밤샘뒤:s.새벽뒤;
-      추가("근무 뒤 잠",가능,가능+Math.max(0,길이-이전.잔));   // 근무 중 잔 만큼 뺀다
+      추가("근무 뒤 잠",또?"오늘 밤 또 근무라 길게":"밤에 다시 잘 수 있게 짧게",가능,가능+Math.max(0,길이-겹친(이전.시작,이전.끝,기록)));
     }
     const 전날=(Math.floor(다음.시작/24)-1)*24;
     const 이른=다음.종류==="새벽"?Math.max(마감-s.목표수면,전날+s.이른취침,가능,깬때()+s.최소깸):Infinity;
     for(let d=Math.floor(가능/24)-1;d*24+s.취침<마감;d++){
       const 밤=Math.max(d*24+s.취침,가능);
       if(밤-(d*24+s.취침)>6||밤<깬때()+s.최소깸||밤+s.목표수면>이른)continue;
-      추가("밤잠",밤,밤+s.목표수면);
+      추가("밤잠","평소처럼",밤,밤+s.목표수면);
     }
-    if(이른<Infinity)추가("이른 밤잠",이른,마감);
+    if(이른<Infinity)추가("이른 밤잠","새벽 근무 전이라 일찍",이른,마감);
     if(다음.종류==="밤샘"){
       const e=다음.시작-s.낮잠여유,a=Math.max(e-s.낮잠,가능);
-      if(a>=깬때()+4)추가("낮잠",a,Math.max(e,a+1/3));
+      if(a>=깬때()+4)추가("낮잠","밤샘 근무를 버티려고 미리",a,Math.max(e,a+1/3));
     }
-    이전=다음;return{근무:다음,잠};
-  });
+    잠.push(...(다음.가짜?여기.filter(z=>z.시작<끝근무.끝+24):여기));
+    이전=다음;
+  }
+  return 잠;
 }
-// ── 화면 ──
-const 기본={근무:[{일:1,시작:"08:00",끝:"17:00",잔:0},{일:2,시작:"21:00",끝:"07:00",잔:0},{일:4,시작:"05:00",끝:"09:00",잔:0},{일:5,시작:"13:00",끝:"22:00",잔:0}],
- 설정:{목표수면:7.5,취침:23,이른취침:20,정리:1,준비:.5,낮잠:1.5,낮잠여유:2,밤샘뒤:3.5,새벽뒤:1.5,최소깸:6}};
+// ── 날짜 ──
+const 일번호=t=>Date.parse(t+"T00:00Z")/864e5,시=t=>{const[a,b]=t.split(":").map(Number);return a+b/60};
+const 지금시각=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/36e5+d.getHours()+d.getMinutes()/60};
+const 두=n=>String(n).padStart(2,"0"),날짜=d=>new Date(d*864e5).toISOString().slice(0,10);
+const 분시=t=>{const m=Math.round(t*60)%1440;return 두(Math.floor(m/60))+":"+두(m%60)};
+const 날이름=(d,오늘)=>({[-1]:"어제",0:"오늘",1:"내일"})[d-오늘]||(x=>x.getUTCMonth()+1+"/"+x.getUTCDate()+" "+"일월화수목금토"[x.getUTCDay()])(new Date(d*864e5));
+const 길이글=h=>{const m=Math.round(h*60);return[m>=60&&Math.floor(m/60)+"시간",m%60&&m%60+"분"].filter(Boolean).join(" ")||"0분"};
+const 구간=g=>{const 시작=일번호(g.날)*24+시(g.시작);let 끝=일번호(g.날)*24+시(g.끝);if(끝<=시작)끝+=24;return{시작,끝}};
+const 항목=(a,b)=>({날:날짜(Math.floor(Math.round(a*60)/1440)),시작:분시(a),끝:분시(b)});
+// ── 저장 ──
+const 기본설정={목표수면:7.5,취침:23,이른취침:20,정리:1,준비:.5,낮잠:1.5,낮잠여유:2,밤샘뒤:3.5,새벽뒤:1.5,최소깸:6};
 const 설명={목표수면:"목표 수면",취침:"평소 눕는 시각",이른취침:"새벽 근무 전날 가장 이른 취침 시각",정리:"근무 끝 → 눕기",준비:"기상 → 근무",낮잠:"밤샘 전 낮잠",낮잠여유:"낮잠 끝 → 밤샘",밤샘뒤:"밤샘 뒤 오전잠",새벽뒤:"새벽 근무 뒤 잠",최소깸:"다시 자기까지 깨어 있을 시간"};
-const 복사=x=>JSON.parse(JSON.stringify(x)),$=i=>document.getElementById(i),열쇠="sleep-v1";
-let 상태=복사(기본);
-try{const v=JSON.parse(localStorage.getItem(열쇠));if(v&&Array.isArray(v.근무)&&v.근무.length)상태={근무:v.근무,설정:{...기본.설정,...v.설정}}}catch{}
+const $=i=>document.getElementById(i),열쇠="sleep-v2";
+let 상태={근무:[],기록:[],자는중:null,설정:{...기본설정}},알림="";
+try{
+  const v=JSON.parse(localStorage.getItem(열쇠)),옛=JSON.parse(localStorage.getItem("sleep-v1"));
+  if(v)상태={...상태,...v,설정:{...기본설정,...v.설정}};
+  else if(옛){   // 예전 버전에서 넣은 값 옮기기
+    상태.설정={...기본설정,...옛.설정};
+    const 예시='[[1,"08:00","17:00"],[2,"21:00","07:00"],[4,"05:00","09:00"],[5,"13:00","22:00"]]',오늘=Math.floor(지금시각()/24);
+    if(JSON.stringify(옛.근무.map(g=>[g.일,g.시작,g.끝]))!==예시){상태.근무=옛.근무.map(g=>({날:날짜(오늘+g.일-1),시작:g.시작,끝:g.끝}));알림="예전에 넣은 근무를 가져왔어요. 1일째를 오늘로 잡았으니 날짜를 확인하세요."}
+  }
+}catch{}
 const 저장=()=>{try{localStorage.setItem(열쇠,JSON.stringify(상태))}catch{}};
-const 시=t=>{const[a,b]=t.split(":").map(Number);return a+b/60};
-const 글=t=>{const m=Math.round(t*60),d=Math.floor(m/1440),r=m-d*1440;return(d?d+"일째 ":"전날 ")+String(Math.floor(r/60)).padStart(2,"0")+":"+String(r%60).padStart(2,"0")};
+// ── 화면 ──
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-function 칸(id,이름,type,값,바꿈){const l=el("label","",이름),i=el("input");i.id=id;i.type=type;if(type==="number"){i.min=0;i.step="any";i.inputMode="decimal"}i.value=값;i.oninput=()=>{if(i.value===""||!i.checkValidity())return;바꿈(type==="number"?+i.value:i.value);저장();그리기()};l.append(i);return l}
+function 칸(id,이름,type,값,바꿈){const l=el("label","",이름),i=el("input");i.id=id;i.type=type;if(type==="number"){i.min=0;i.step="any";i.inputMode="decimal"}i.value=값;i.oninput=()=>{if(i.value===""||!i.checkValidity())return;바꿈(type==="number"?+i.value:i.value);알림="";저장();그리기()};l.append(i);return l}
+function 줄(목록,k,앞,말){
+  const g=목록[k],r=el("div","r"),x=el("button","","×");
+  x.setAttribute("aria-label",말.삭제);x.onclick=()=>{목록.splice(k,1);전체()};
+  r.append(칸(앞+"d"+k,"날짜","date",g.날,v=>g.날=v),칸(앞+"a"+k,말.a,"time",g.시작,v=>g.시작=v),칸(앞+"b"+k,말.b,"time",g.끝,v=>g.끝=v),x);return r}
 function 입력칸(){
-  $("rows").replaceChildren(...상태.근무.map((g,k)=>{
-    const r=el("div","r");
-    r.append(칸("d"+k,"며칠째","number",g.일,v=>g.일=Math.max(1,Math.floor(v))),칸("a"+k,"시작","time",g.시작,v=>g.시작=v),칸("b"+k,"끝","time",g.끝,v=>g.끝=v),칸("z"+k,"중간에 잔 시간","number",g.잔,v=>g.잔=v));
-    const x=el("button","","×");x.id="x"+k;x.setAttribute("aria-label",(k+1)+"번째 근무 삭제");x.disabled=상태.근무.length<2;x.onclick=()=>{상태.근무.splice(k,1);전체()};r.append(x);return r}));
-  $("set").replaceChildren(...Object.keys(설명).map((k,n)=>칸("s"+n,설명[k],"number",상태.설정[k],v=>상태.설정[k]=v)));
+  const 지금=지금시각(),새=[],헌=[];
+  상태.근무.forEach((g,k)=>(구간(g).끝<지금-24?헌:새).push(줄(상태.근무,k,"s",{a:"시작",b:"끝",삭제:"이 근무 삭제"})));
+  $("shifts").replaceChildren(...새);$("old").replaceChildren(...헌);$("oldBox").hidden=!헌.length;
+  $("logs").replaceChildren(...상태.기록.map((g,k)=>줄(상태.기록,k,"l",{a:"잠든 시각",b:"깬 시각",삭제:"이 기록 삭제"})).slice(-7).reverse());
+  $("set").replaceChildren(...Object.keys(설명).map((k,n)=>칸("n"+n,설명[k],"number",상태.설정[k],v=>상태.설정[k]=v)));
 }
 function 그리기(){
-  $("ex").hidden=JSON.stringify(상태.근무)!==JSON.stringify(기본.근무);
-  const 표=상태.근무.map(g=>{const 시작=g.일*24+시(g.시작);let 끝=g.일*24+시(g.끝);if(끝<=시작)끝+=24;return{시작,끝,잔:g.잔||0,종류:종류(시작,끝)}}).sort((a,b)=>a.시작-b.시작);
+  const 지금=지금시각(),오늘=Math.floor(지금/24),때=z=>날이름(Math.floor(z.시작/24),오늘)+" "+분시(z.시작)+" ~ "+분시(z.끝);
+  const 기록=상태.기록.map(구간);if(상태.자는중!=null)기록.push({시작:상태.자는중,끝:Math.max(지금,상태.자는중)});
+  const 표=상태.근무.map(구간).map(g=>({...g,종류:종류(g.시작,g.끝)})).sort((a,b)=>a.시작-b.시작);
   const 겹침=표.some((g,i)=>i&&g.시작<표[i-1].끝);
-  $("msg").textContent=겹침?"근무 시간이 서로 겹쳐요. 며칠째인지와 시각을 확인하세요.":"";
-  if(겹침){$("chart").replaceChildren();$("list").replaceChildren();return}
-  const 줄=[];for(const{근무,잠}of 계획(표,상태.설정)){줄.push(...잠);줄.push({이름:근무.종류==="보통"?"근무":근무.종류+" 근무",시작:근무.시작,끝:근무.끝,w:1})}
-  const 처음=Math.floor(줄[0].시작/24),끝날=Math.floor((줄[줄.length-1].끝-.001)/24),c=[];
-  for(let d=처음;d<=끝날&&c.length<62;d++){
-    const r=el("div","day"),b=el("div","bar");
-    for(const z of 줄){const a=Math.max(z.시작,d*24),e=Math.min(z.끝,d*24+24);if(e<=a)continue;const i=el("i",z.w?"w":"");i.style.left=(a-d*24)/.24+"%";i.style.width=(e-a)/.24+"%";b.append(i)}
-    r.append(el("span","",d?d+"일째":"전날"),b);c.push(r)}
+  $("msg").textContent=겹침?"근무 시간이 서로 겹쳐요. 날짜와 시각을 확인하세요.":알림;
+  // 최근 24시간에 잔 시간
+  const 잔=겹친(지금-24,지금,기록),모자람=잔>0?Math.max(0,7-잔):0;
+  $("sum").textContent=잔>0?"최근 24시간에 "+길이글(잔)+" 잤어요. "+(모자람>.25?"최소 7시간에서 "+길이글(모자람)+" 모자라요.":"7시간을 채웠어요."):"아직 최근 24시간에 잔 기록이 없어요.";
+  let 잠=겹침||!표.length?[]:계획(표,상태.설정,지금,기록).filter(z=>z.끝>지금+1/6&&겹친(z.시작,z.끝,기록)<(z.끝-z.시작)*.6);
+  // 모자란 만큼 다음 잠을 늘린다 (최대 2시간, 근무와 다음 잠은 침범하지 않음)
+  const 첫=잠[0];
+  if(첫&&상태.자는중==null&&모자람>.25){
+    const 더=Math.min(2,모자람),전=첫.끝-첫.시작;
+    if(첫.이름==="낮잠"){const 앞=Math.max(지금,...표.filter(g=>g.끝<=첫.시작).map(g=>g.끝+상태.설정.정리));첫.시작=Math.min(첫.시작,Math.max(앞,첫.시작-더))}
+    else 첫.끝=Math.max(첫.끝,Math.min(첫.끝+더,첫.마감,잠[1]?잠[1].시작-4:Infinity));
+    if(첫.끝-첫.시작-전>.1)첫.이유+=", 모자란 잠 "+길이글(첫.끝-첫.시작-전)+" 더함";
+  }
+  // 맨 위 카드
+  const 카드=(a,b,c)=>{$("cap").textContent=a;$("big").textContent=b;$("why").textContent=c};
+  if(상태.자는중!=null)카드("자는 중",분시(상태.자는중)+"부터","일어나면 아래 버튼을 누르세요.");
+  else if(!표.length)카드("언제 자야 할까?","근무를 넣어 주세요","아래 1번에 넣으면 여기에 다음 잠이 나와요.");
+  else if(!첫)카드("다음 잠",겹침?"근무 시간을 확인하세요":"다음 근무를 넣어 주세요",겹침?"":"남은 계산이 없어요.");
+  else if(첫.시작<=지금)카드("지금 잘 시간이에요",분시(첫.끝)+"까지 자기",첫.이름+": "+첫.이유);
+  else 카드("다음 잠",때(첫),첫.이름+" "+길이글(첫.끝-첫.시작)+": "+첫.이유);
+  $("tap").textContent=상태.자는중!=null?"일어났어요":"지금 자요";
+  // 막대와 목록
+  $("result").hidden=!표.length||겹침;
+  const 근무줄=표.filter(g=>g.끝>지금).map(g=>({...g,이름:g.종류==="보통"?"근무":g.종류+" 근무",w:1}));
+  const 앞으로=[...잠,...근무줄].sort((a,b)=>a.시작-b.시작);
+  const 끝날=Math.min(오늘+30,Math.floor(Math.max(지금,...앞으로.map(z=>z.끝-.001))/24)),c=[];
+  for(let d=오늘-1;d<=끝날;d++){
+    const b=el("div","bar"),넣기=(z,cls)=>{const a=Math.max(z.시작,d*24),e=Math.min(z.끝,d*24+24);if(e<=a)return;const i=el("i",cls);i.style.left=(a-d*24)/.24+"%";i.style.width=(e-a)/.24+"%";b.append(i)};
+    표.forEach(z=>넣기(z,"work"));잠.forEach(z=>넣기(z,"plan"));기록.forEach(z=>넣기(z,"real"));
+    if(d===오늘){const i=el("i","t");i.style.left=(지금-d*24)/.24+"%";b.append(i)}
+    const r=el("div","day");r.append(el("span","",날이름(d,오늘)),b);c.push(r)}
   $("chart").replaceChildren(...c);
-  $("list").replaceChildren(...줄.map(z=>{const l=el("li",z.w?"w":"");l.append(el("b","",z.이름),el("span","",글(z.시작)+" ~ "+글(z.끝)+" ("+(z.끝-z.시작).toFixed(1)+"시간)"));return l}));
+  $("list").replaceChildren(...앞으로.map(z=>{const l=el("li",z.w?"w":"");l.append(el("b","",z.이름)," "+때(z),el("small","",길이글(z.끝-z.시작)+(z.이유?" · "+z.이유:"")));return l}));
 }
 function 전체(){저장();입력칸();그리기()}
-$("add").onclick=()=>{const g=상태.근무[상태.근무.length-1];상태.근무.push({...g,일:g.일+2,잔:0});전체()};
-$("reset").onclick=()=>{상태=복사(기본);전체()};
-입력칸();그리기();
+$("tap").onclick=()=>{
+  const 지금=지금시각();
+  if(상태.자는중==null)상태.자는중=지금;
+  else{const a=상태.자는중;상태.자는중=null;if(지금-a>=1/6&&지금-a<24)상태.기록.push(항목(a,지금));알림=지금-a<1/6?"10분이 안 돼서 기록하지 않았어요.":지금-a>=24?"24시간이 넘어서 기록하지 않았어요. 3번에 직접 넣어 주세요.":""}
+  전체()};
+$("addS").onclick=()=>{const g=상태.근무[상태.근무.length-1],오늘=Math.floor(지금시각()/24);알림="";상태.근무.push(g?{...g,날:날짜(일번호(g.날)+1)}:{날:날짜(오늘),시작:"09:00",끝:"18:00"});전체()};
+$("addL").onclick=()=>{상태.기록.push({날:날짜(Math.floor(지금시각()/24)-1),시작:"23:00",끝:"06:30"});전체()};
+$("demo").onclick=()=>{const d=Math.floor(지금시각()/24);if(상태.근무.length){알림="이미 넣은 근무가 있어요. 예시를 보려면 먼저 지우세요.";그리기();return}
+  알림="지어낸 예시예요. 지우고 본인 근무를 넣으세요.";상태.근무=[[1,"21:00","07:00"],[3,"05:00","09:00"],[4,"13:00","22:00"]].map(([k,시작,끝])=>({날:날짜(d+k),시작,끝}));전체()};
+전체();
+setInterval(그리기,30000);document.addEventListener("visibilitychange",()=>document.hidden||그리기());
 }
 // 인터넷 없이도 열리게
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
