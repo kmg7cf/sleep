@@ -57,7 +57,7 @@ details{margin-top:24px}summary{min-height:44px;cursor:pointer;padding-top:10px}
 {
 // 시각은 전부 "1970-01-01부터 몇 시간"인 숫자로 다룬다 (현지 시각 기준)
 // ── 계산 ──
-const 종류=(a,b)=>{const h=a%24,e=h+b-a;return h<5.5&&e>2?"새벽":h>=17&&e>26?"밤샘":"보통"};
+const 종류=(a,b)=>{const h=a%24,e=h+b-a;return h<5.5&&e>2?"새벽":e>26?"밤샘":"보통"};
 const 겹친=(a,b,기록)=>기록.reduce((n,z)=>n+Math.max(0,Math.min(b,z.끝)-Math.max(a,z.시작)),0);
 function 계획(근무,s,지금,기록){
   const 끝근무=근무[근무.length-1];
